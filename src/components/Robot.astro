@@ -1,0 +1,169 @@
+---
+/* Four visible pivots share one face profile. The gripper is a visual link to
+   the signal experiments further down the page, not a machine control. */
+const bolts = (cx: number, cy: number, r: number, n: number, scale = 1) =>
+  Array.from({ length: n }, (_, i) => {
+    const a = (2 * i * Math.PI) / n + Math.PI / n;
+    return { cx: cx + r * Math.cos(a), cy: cy + scale * r * Math.sin(a) };
+  });
+---
+
+<svg
+  class="robot"
+  viewBox="0 0 530 348"
+  fill="none"
+  aria-hidden="true"
+  stroke="currentColor"
+  stroke-width="1.55"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <defs>
+    <pattern
+      id="robot-hatch"
+      patternUnits="userSpaceOnUse"
+      width="4"
+      height="4"
+      patternTransform="rotate(32)"
+    >
+      <path d="M0 0V4" stroke-width="1" opacity=".36" />
+    </pattern>
+    <linearGradient id="metal" x2="1" y2=".5">
+      <stop stop-color="var(--paper)" />
+      <stop offset=".63" stop-color="var(--blue-wash)" />
+      <stop offset="1" stop-color="var(--blue-shade)" />
+    </linearGradient>
+    <linearGradient id="axis-side" x2="0" y2="1">
+      <stop stop-color="var(--blue-shade)" />
+      <stop offset="1" stop-color="var(--accent)" />
+    </linearGradient>
+    <g id="cross" stroke-width="1">
+      <path d="M-5 0H5M0 -5V5" />
+    </g>
+    <g id="joint">
+      <circle r="30" fill="url(#metal)" />
+      <circle r="24" fill="var(--paper)" />
+      <circle r="15" fill="var(--accent)" />
+      <circle r="12" stroke="var(--paper)" stroke-width=".8" />
+      <circle r="6" fill="var(--paper)" />
+      {bolts(0, 0, 20, 10).map((b) => (
+        <circle {...b} r="1.5" fill="currentColor" stroke="none" />
+      ))}
+    </g>
+  </defs>
+  <g stroke-width="1" class="guides">
+    <path
+      d="M32 285H504M65 315H477M104 47H439M177 20V331M311 19V310M433 44V297"
+      opacity=".32"
+      stroke-dasharray="4 5"
+    />
+    <circle cx="179" cy="231" r="174" stroke-dasharray="2 7" opacity=".28" />
+    <path d="M97 199a216 216 0 0 1 345-113M119 185a194 194 0 0 1 322-76" opacity=".46" />
+    <path d="M320 40A160 160 0 0 1 477 232" stroke-dasharray="3 4" opacity=".65" />
+    {[
+      [65, 315],
+      [104, 47],
+      [177, 47],
+      [311, 47],
+      [433, 47],
+      [477, 315],
+      [433, 285],
+    ].map(([x, y]) => (
+      <use href="#cross" x={x} y={y} />
+    ))}
+    <path d="M115 311l63 19 100-29-59-19z M90 304l97 29m-69-38 100 29m-81-37 99 30" opacity=".34" />
+  </g>
+  <g class="machine">
+    <path d="M98 280v13l23 17 89 6 44-13 4-16-25-15-93-4z" fill="url(#metal)" />
+    <path d="M98 280l24 17 89 6 47-16-25-15-93-4z" fill="var(--paper)" />
+    <path d="m211 303-1 13m-88-19-1 13m104-10 20-6" />
+    {[
+      [113, 281],
+      [134, 293],
+      [213, 298],
+      [246, 287],
+    ].map(([cx, cy]) => (
+      <ellipse cx={cx} cy={cy} rx="5.3" ry="2.1" />
+    ))}
+    <path d="M120 257v22c0 23 117 24 117 1v-23z" fill="url(#metal)" />
+    <path d="M120 267c5 21 112 20 117 0M121 273c5 21 111 20 115 0" stroke-width="1" />
+    <ellipse cx="178" cy="257" rx="59" ry="17" fill="var(--blue-wash)" />
+    {bolts(178, 257, 53, 14, 0.26).map((b) => (
+      <ellipse {...b} rx="2.2" ry="1.2" fill="currentColor" />
+    ))}
+    <path d="M134 251v8c2 14 87 14 89-1v-7z" fill="var(--accent)" />
+    <path d="M136 250v-35q9-42 54-32l25 17 5 46c0 19-84 20-84 4Z" fill="url(#metal)" />
+    <path d="M135 227h-17q-5 0-5-6v-22q0-5 6-5h24m-26 4v26m4-26v26m5-26v26" fill="var(--blue-shade)" />
+    <path d="M145 201l98-117 38 22-78 124Z" fill="var(--blue-shade)" />
+    <path d="m146 199 98-116 19 10-88 116z" fill="url(#robot-hatch)" />
+    <path d="m140 197 85-120c12-18 26-19 39-14l25 8-28 51-73 104z" fill="var(--blue-wash)" />
+    <path d="m158 202 94-120 42 21-74 121q-12 20-38 13l-13-5Z" fill="url(#metal)" />
+    <path d="m200 181 54-79 19 13-52 78z" fill="url(#robot-hatch)" />
+    <path d="m203 176 48-70m-39 77 47-73" stroke-width="2.5" />
+    <path
+      d="M144 183c-25-7-18-42 7-63l53-47c28-26 43-33 72-16l16 13"
+      stroke-width="7"
+      stroke="var(--blue-shade)"
+    />
+    <path d="M142 182c-22-8-17-40 10-62l52-47c28-26 43-33 72-16l16 13" stroke-width="2" />
+    <path d="M141 192c-39-14-24-58 8-83l54-45q33-32 66-15" stroke-width="1" />
+    <path d="m154 112 12 13m-8-17 12 13m32-49 12 13m-8-16 12 13" />
+    <g transform="translate(182 211) scale(1.3)">
+      <use href="#joint" />
+    </g>
+    <path d="M260 80q9-19 30-15l108 32 34 21-13 33-122-25-33-11z" fill="url(#metal)" />
+    <path d="m268 73 100 23 47 14 17 8-43-6-100-24z" fill="var(--paper)" />
+    <path d="M275 86l113 25 36 8-14 35-139-32z" fill="url(#metal)" />
+    <path d="m313 102 69 15 9 12-10 8-74-17z" fill="var(--blue-wash)" />
+    <path d="m321 109 46 10m-47-5 45 10" />
+    <path d="M267 67q12-27 45-12l50 22q28 14 60 27" stroke-width="5" stroke="var(--blue-shade)" />
+    <path d="M267 67q12-27 45-12l50 22q28 14 60 27" stroke-width="1.5" />
+    <path d="m298 56-4 13m10-11-4 13m39 2-4 14m9-11-4 14" />
+    <use href="#joint" x="276" y="97" />
+    <path d="M394 132v24l14 16h30l11-13v-29Z" fill="url(#metal)" />
+    <g transform="translate(422 133) scale(.85)">
+      <use href="#joint" />
+    </g>
+    <g class="tool-head">
+      <path d="M405 164v16q15 7 34 0v-16q-18 8-34 0Z" fill="var(--blue-shade)" />
+      <path d="M410 181v15q12 7 24 0v-15z" fill="var(--paper)" />
+      <path d="M408 192h28l7 12h-43z" fill="url(#metal)" />
+      <path d="M400 204v11l10 13h4l-6-15v-9m35 0v11l-10 13h-4l6-15v-9" fill="var(--accent)" />
+    </g>
+    <path d="M393 264l27-10 30 9v14l-27 10-30-10z" fill="url(#metal)" />
+    <path d="m393 264 30 9 27-10m-27 10v14" />
+    <ellipse cx="421" cy="263" rx="9" ry="3" fill="var(--blue-shade)" />
+    <path d="M422 231v24m-8-10h16" stroke-dasharray="3 4" />
+  </g>
+  <g stroke-width="1.1">
+    <path d="M117 114H80l-19 20H24M374 75l34-49h56M284 298l30-30h35" />
+    {[
+      [117, 114],
+      [374, 75],
+      [284, 298],
+    ].map(([cx, cy]) => (
+      <circle cx={cx} cy={cy} r="3" fill="currentColor" />
+    ))}
+    <path d="M60 278v-36m0 36 32-14m-32 14-28-13m26-18 2-5 2 5m24 18 6-1-4 4m-52 1-4-4 6 1" />
+  </g>
+  <g fill="currentColor" stroke="none" font-size="10.5" font-family="var(--mono)" letter-spacing="1">
+    <text x="24" y="128">
+      J1
+    </text>
+    <text x="422" y="20">
+      J2
+    </text>
+    <text x="319" y="262">
+      BASE
+    </text>
+    <text x="16" y="265">
+      Y
+    </text>
+    <text x="55" y="235">
+      Z
+    </text>
+    <text x="96" y="265">
+      X
+    </text>
+  </g>
+</svg>

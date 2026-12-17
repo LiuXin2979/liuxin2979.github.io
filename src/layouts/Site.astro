@@ -1,27 +1,51 @@
 ---
 import { ClientRouter } from "astro:transitions";
-import { ArrowUpRight, Moon, Sun, Terminal } from "@lucide/astro";
+import { ArrowUp, Moon, Sun, SquareTerminal, Search, Rss, ExternalLink, X, ArrowRight } from "@lucide/astro";
+import GitHub from "../components/GitHub.astro";
+import { author } from "../lib/catalog";
 import "../styles/site.css";
 
 interface Props {
   title?: string;
   description?: string;
+  published?: string;
+  updated?: string;
+  tags?: string[];
+  missing?: boolean;
 }
-
 const {
   title,
-  description = "围绕 C#、WinForms、SQL Server 与 MES、PLC、OPC 的中文技术笔记",
+  description = "LiuXin2979 的工业软件开发手记，记录 C# 上位机、PLC 通信、MES、SQL Server 与工业测量算法",
+  published,
+  updated,
+  tags,
+  missing,
 } = Astro.props;
-const siteName = "工控笔记";
-const pageTitle = title ? `${title} · ${siteName}` : `${siteName} · 工业软件开发博客`;
+const pageTitle = title ? title + " · 工控笔记" : "工控笔记 · LiuXin2979 的工业软件开发博客";
 const nav = [
-  { href: "/", label: "首页" },
-  { href: "/posts/", label: "技术文章" },
-  { href: "/projects/", label: "项目展示" },
-  { href: "/about/", label: "关于我" },
+  ["/", "首页"],
+  ["/posts/", "技术文章"],
+  ["/series/", "技术系列"],
+  ["/projects/", "项目展示"],
+  ["/about/", "关于我"],
 ];
-const current = nav.find(({ href }) => href !== "/" && Astro.url.pathname.startsWith(href))
-  ?? (Astro.url.pathname === "/" ? nav[0] : undefined);
+const path = Astro.url.pathname;
+const current = nav.find(([href]) => (href === "/" ? path === "/" : path.startsWith(href)))?.[0];
+const url = new URL(path, Astro.site).href;
+const avatar = new URL(author.avatar, Astro.site).href;
+const structured = published && {
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  inLanguage: "zh-CN",
+  headline: title,
+  description,
+  mainEntityOfPage: url,
+  image: avatar,
+  datePublished: published,
+  dateModified: updated || published,
+  keywords: tags,
+  author: { "@type": "Person", name: author.name, url: author.url },
+};
 ---
 
 <!doctype html>
@@ -30,62 +54,156 @@ const current = nav.find(({ href }) => href !== "/" && Astro.url.pathname.starts
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    <meta name="author" content={author.name} />
     <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content={published ? "article" : "website"} />
+    <meta property="og:site_name" content="工控笔记" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={avatar} />
+    <meta property="og:url" content={url} />
     <meta property="og:locale" content="zh_CN" />
-    {Astro.url.pathname !== "/404" && Astro.url.pathname !== "/404/" && (
-      <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <meta name="twitter:card" content="summary" />
+    {missing ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+    {published && <meta property="article:published_time" content={published} />}
+    {structured && (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(structured).replaceAll("<", "\\u003c")}
+      />
     )}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title="订阅工控笔记" href="/rss.xml" />
     <title>{pageTitle}</title>
     <script is:inline>
       // Adapted from AstroPaper's pre-paint theme selection.
       (() => {
         let saved;
-        try { saved = localStorage.getItem("controls-theme"); } catch {}
+        try {
+          saved = localStorage.getItem("controls-theme");
+        } catch {}
         document.documentElement.dataset.theme =
           saved === "light" || saved === "dark"
             ? saved
-            : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
       })();
     </script>
     <ClientRouter />
   </head>
   <body>
-    <a href="#main" class="skip-link">跳到正文</a>
-    <header class="site-header" transition:name="site-header">
+    <a href="#main" class="skip-link">
+      跳到正文
+    </a>
+    <header class="site-header">
       <div class="frame topbar">
         <a href="/" class="brand">
-          <span class="brand-mark"><Terminal size={19} stroke-width={2.25} /></span>
-          <span>{siteName}</span>
+          <SquareTerminal size={29} stroke-width={2.3} aria-hidden="true" />
+          工控笔记
         </a>
-        <nav aria-label="主导航">
-          {nav.map(({ href, label }) => (
-            <a href={href} aria-current={current?.href === href ? "page" : undefined}>
+        <nav aria-label="主导航" class="primary-nav">
+          {nav.map(([href, label]) => (
+            <a href={href} aria-current={current === href ? "page" : undefined}>
               {label}
-              {current?.href === href && <span class="nav-marker" transition:name="nav-marker" />}
+              {current === href && <span class="nav-marker" />}
             </a>
           ))}
         </nav>
-        <button type="button" class="theme-toggle icon-button" aria-label="切换深色模式" aria-pressed="false">
-          <Moon size={18} class="moon" />
-          <Sun size={18} class="sun" />
-        </button>
+        <div class="tools">
+          <button
+            class="search-open"
+            type="button"
+            data-search-open
+            aria-label="搜索 Ctrl K · 全站文章和项目"
+            aria-keyshortcuts="Control+k Meta+k"
+            aria-haspopup="dialog"
+          >
+            <Search size={18} aria-hidden="true" />
+            <span>搜索</span>
+            <kbd>Ctrl K</kbd>
+          </button>
+          <button
+            type="button"
+            class="theme-toggle icon-button"
+            aria-label="切换深色模式"
+            aria-pressed="false"
+          >
+            <Moon size={20} class="moon" aria-hidden="true" />
+            <Sun size={20} class="sun" aria-hidden="true" />
+          </button>
+        </div>
       </div>
+      <div id="progress" aria-hidden="true"></div>
     </header>
     <main class="frame" id="main" tabindex="-1">
       <slot />
     </main>
-    <footer class="site-footer" transition:name="site-footer">
+    <footer class="site-footer">
       <div class="frame footer-row">
-        <div><span class="footer-brand">{siteName}</span><span class="footer-note">中文工业软件开发博客</span></div>
-        <a class="text-link" href="https://github.com/LiuXin2979/liuxin2979.github.io">网站源码 <ArrowUpRight size={15} /></a>
+        <div>
+          <strong>工控笔记</strong>
+          <span>
+            © {new Date().getFullYear()} {author.name}
+          </span>
+        </div>
+        <nav aria-label="站点链接">
+          <a href={author.url}>
+            <GitHub size={16} /> GitHub
+          </a>
+          <a href={author.url + "/liuxin2979.github.io"}>
+            网站源码 <ExternalLink size={14} />
+          </a>
+          <a href="/posts/">文章归档</a>
+          <a href="/rss.xml" data-astro-reload>
+            <Rss size={15} /> RSS
+          </a>
+          <a href="#main" aria-label="返回顶部" class="icon-button">
+            <ArrowUp size={17} />
+          </a>
+        </nav>
       </div>
     </footer>
+    <dialog id="search" aria-labelledby="search-label">
+      <div class="search-line">
+        <label id="search-label" for="query">
+          <Search size={21} />
+          <span class="sr-only">搜索文章和项目</span>
+        </label>
+        <input
+          type="search"
+          id="query"
+          placeholder="搜索文章、代码和项目"
+          autocomplete="off"
+          maxlength="120"
+          enterkeyhint="search"
+        />
+        <button type="button" class="icon-button" data-dismiss aria-label="关闭搜索">
+          <X size={20} />
+        </button>
+      </div>
+      <div class="search-body">
+        <p class="search-status" role="status"></p>
+        <div class="suggestions">
+          {["C#", "PLC", "SQL Server", "齿轮间隙", "S7.Net"].map((t) => (
+            <button type="button">{t}</button>
+          ))}
+        </div>
+        <div class="results"></div>
+      </div>
+      <div class="search-foot">
+        <span>↑ ↓ 选择　Enter 打开　Esc 关闭</span>
+        <a class="text-link" href="/posts/">
+          文章归档 <ArrowRight size={15} />
+        </a>
+      </div>
+    </dialog>
     <script>
       import "../scripts/theme";
+      import "../scripts/search";
+      import "../scripts/motion";
     </script>
   </body>
 </html>

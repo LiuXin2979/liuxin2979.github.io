@@ -1,0 +1,30 @@
+---
+import { ArrowRight, BookOpen } from "@lucide/astro";
+import TopicIcon from "./TopicIcon.astro";
+import { type seriesIndex, pad } from "../lib/content";
+interface Props {
+  items: ReturnType<typeof seriesIndex>;
+  compact?: boolean;
+}
+const { items, compact = false } = Astro.props;
+---
+
+<div class={compact ? "series-sidebar" : "series-grid"}>
+  {items.map(({ id, name, posts, about }, i) => (
+    <a href={`/series/${id}/`} class="series-item" style={`--rank:${i % 3};--motion-key:series-title-${id}`}>
+      <span class="topic-icon">
+        <TopicIcon series={id} size={compact ? 19 : 25} />
+      </span>
+      {!compact && <span class="series-number">{pad(i + 1)}</span>}
+      <div class="series-copy">
+        {compact ? <h3 class="morph-title">{name}</h3> : <h2 class="morph-title">{name}</h2>}
+        {!compact && <p>{about}</p>}
+      </div>
+      <span class="series-count">
+        {!compact && <BookOpen size={16} />}
+        {posts.length} 篇
+      </span>
+      <ArrowRight class="card-arrow" size={17} aria-hidden="true" />
+    </a>
+  ))}
+</div>

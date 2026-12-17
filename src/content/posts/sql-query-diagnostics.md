@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 4
 topic: database
 tags: ["SQL Server", "执行计划", "追溯"]
+series: sql
+part: 2
 order: 2
 ---
 

@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 4
 topic: desktop
 tags: ["C#", "WinForms", "异步"]
+series: desktop
+part: 4
 order: 1
 ---
 

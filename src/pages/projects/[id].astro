@@ -1,15 +1,29 @@
 ---
 import { render } from "astro:content";
 import Entry from "../../layouts/Entry.astro";
-import { getEntries } from "../../lib/content";
-
+import { getProjects, getPosts, seriesIndex } from "../../lib/content";
 export async function getStaticPaths() {
-  return (await getEntries("projects")).map(project => ({ params: { id: project.id }, props: { project } }));
+  const projects = await getProjects();
+  const series = seriesIndex(await getPosts());
+  return projects.map((project) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      relatedSeries: series.filter((s) => s.project === project.id).map(({ id, name }) => ({ id, name })),
+    },
+  }));
 }
-
-const { project } = Astro.props;
-const { Content } = await render(project);
+const { project, relatedSeries } = Astro.props;
+const { Content, headings } = await render(project);
 ---
-<Entry id={project.id} kind="project" section="项目展示" {...project.data} topic={project.data.status}>
+
+<Entry
+  id={project.id}
+  kind="project"
+  {...project.data}
+  topic={project.data.status}
+  headings={headings}
+  relatedSeries={relatedSeries}
+>
   <Content />
 </Entry>

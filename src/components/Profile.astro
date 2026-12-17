@@ -1,0 +1,44 @@
+---
+import { ArrowDown, ArrowUpRight } from "@lucide/astro";
+import GitHub from "./GitHub.astro";
+import Robot from "./Robot.astro";
+import { author } from "../lib/catalog";
+const { about = false } = Astro.props;
+---
+
+<section class:list={["hero", { "about-hero": about }]} aria-labelledby="hero-title">
+  <div class="identity">
+    <div class="avatar-line">
+      <img src={author.avatar} alt="LiuXin2979 的 GitHub 头像" width="58" height="58" fetchpriority="high" />
+      <div>
+        <span class="greeting">你好，我是</span>
+        <h1 id="hero-title">{author.name}</h1>
+      </div>
+    </div>
+    <h2>
+      专注于<span>工业软件开发</span>的工程师
+    </h2>
+    <p>
+      从 C# 桌面应用到 PLC 设备通信，从生产数据采集到工业测量算法，我把工作中解决问题的方法写成可以复现的笔记
+    </p>
+    <div class="tags">
+      {["C#", "WinForms", "PLC", "MES", "SQL Server"].map((tag) => (
+        <a href={"/posts/?tag=" + encodeURIComponent(tag)}>{tag}</a>
+      ))}
+    </div>
+    <div class="hero-actions">
+      <a href={about ? "/posts/" : "#recent"} class="button primary">
+        {about ? "浏览文章" : "阅读文章"} <ArrowDown size={16} />
+      </a>
+      <a href={author.url} class="button secondary">
+        <GitHub size={18} /> GitHub 主页 <ArrowUpRight size={15} />
+      </a>
+    </div>
+  </div>
+  <div class="blueprint">
+    <Robot />
+    <div class="plate">
+      <span>FIG. 01</span> ROBOT ARM
+    </div>
+  </div>
+</section>

@@ -1,15 +1,35 @@
 ---
 import { render } from "astro:content";
 import Entry from "../../layouts/Entry.astro";
-import { getEntries, topics } from "../../lib/content";
-
+import { getPosts, getProjects, topics, chapters } from "../../lib/content";
+import { seriesById } from "../../lib/catalog";
 export async function getStaticPaths() {
-  return (await getEntries("posts")).map(post => ({ params: { id: post.id }, props: { post } }));
+  const [posts, projects] = await Promise.all([getPosts(), getProjects()]);
+  return posts.map((post) => {
+    const series = seriesById.get(post.data.series ?? "");
+    const list = series ? chapters(posts, series.id) : posts;
+    const i = list.findIndex((p) => p.id === post.id);
+    const related = projects.find((p) => p.id === series?.project);
+    return {
+      params: { id: post.id },
+      props: { post, prev: list[i - 1], next: list[i + 1], series, related },
+    };
+  });
 }
-
-const { post } = Astro.props;
-const { Content } = await render(post);
+const { post, prev, next, series, related } = Astro.props;
+const { Content, headings } = await render(post);
 ---
-<Entry id={post.id} kind="post" section="技术文章" {...post.data} topic={topics[post.data.topic]}>
+
+<Entry
+  id={post.id}
+  kind="post"
+  {...post.data}
+  topic={topics[post.data.topic]}
+  headings={headings}
+  seriesInfo={series}
+  prev={prev}
+  next={next}
+  related={related}
+>
   <Content />
 </Entry>

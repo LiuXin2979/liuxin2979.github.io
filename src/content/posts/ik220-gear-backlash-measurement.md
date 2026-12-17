@@ -5,6 +5,8 @@ date: "2026-11-08"
 minutes: 7
 topic: control
 tags: ["C#", "IK220", "编码器", "齿轮间隙"]
+series: gears
+part: 1
 order: -6
 ---
 

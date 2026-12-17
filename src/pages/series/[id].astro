@@ -1,0 +1,28 @@
+---
+import { ArrowLeft, ArrowRight } from "@lucide/astro";
+import Site from "../../layouts/Site.astro";
+import PostList from "../../components/PostList.astro";
+import { getPosts, seriesIndex } from "../../lib/content";
+export async function getStaticPaths() {
+  return seriesIndex(await getPosts()).map((series) => ({ params: { id: series.id }, props: { series } }));
+}
+const { series } = Astro.props;
+---
+
+<Site title={series.name} description={series.about}>
+  <div class="page-heading">
+    <a class="text-link back-link" href="/series/">
+      <ArrowLeft size={16} /> 技术系列
+    </a>
+    <h1 class="morph-title" style={"--motion-key:series-title-" + series.id}>
+      {series.name}
+    </h1>
+    <p>
+      {series.about} · 共 {series.posts.length} 篇
+    </p>
+    <a class="button primary" href={"/posts/" + series.posts[0].id + "/"}>
+      从第一篇读起 <ArrowRight size={16} />
+    </a>
+  </div>
+  <PostList posts={series.posts} heading="h2" numbered />
+</Site>

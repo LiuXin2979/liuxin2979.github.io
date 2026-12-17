@@ -1,25 +1,35 @@
 ---
-import type { CollectionEntry } from "astro:content";
 import { ArrowUpRight } from "@lucide/astro";
+import type { Project } from "../lib/content";
 import TopicIcon from "./TopicIcon.astro";
-
 interface Props {
-  projects: CollectionEntry<"projects">[];
+  projects: Project[];
   heading?: "h2" | "h3";
 }
 const { projects, heading: Heading = "h3" } = Astro.props;
 ---
+
 <div class="project-grid">
-  {projects.map(({ id, data }) => (
-    <a class="project-card" href={`/projects/${id}/`} transition:name={`project-card-${id}`}>
+  {projects.map(({ id, data }, i) => (
+    <a
+      class="project-card"
+      href={`/projects/${id}/`}
+      style={`--rank:${i % 3};--motion-key:project-title-${id};--project-key:project-${id}`}
+    >
       <div class="project-top">
-        <span class:list={["topic-icon", data.topic]}><TopicIcon topic={data.topic} /></span>
+        <span class="topic-icon">
+          <TopicIcon topic={data.topic} series={id.startsWith("gear") ? "gears" : ""} />
+        </span>
         <span class="status-chip">{data.status}</span>
         <ArrowUpRight class="card-arrow" size={19} aria-hidden="true" />
       </div>
-      <Heading class="card-title" transition:name={`project-title-${id}`}>{data.title}</Heading>
+      <Heading class="card-title morph-title">{data.title}</Heading>
       <p>{data.description}</p>
-      <div class="tags">{data.tags.map(tag => <span>{tag}</span>)}</div>
+      <div class="tags">
+        {data.tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
+      </div>
     </a>
   ))}
 </div>

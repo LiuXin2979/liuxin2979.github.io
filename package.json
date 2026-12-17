@@ -3,7 +3,28 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
-  "scripts": { "dev": "astro dev", "build": "astro build", "preview": "astro preview" },
-  "dependencies": { "astro": "7.4.7", "@lucide/astro": "1.70.0", "@astrojs/sitemap": "3.7.4" }
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "check": "astro check",
+    "verify": "node tests/verify.mjs",
+    "postbuild": "npm run verify"
+  },
+  "dependencies": {
+    "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.4",
+    "@lucide/astro": "1.70.0",
+    "astro": "7.4.7",
+    "simple-icons": "16.41.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "pagefind": "1.6.0",
+    "parse5": "8.1.1",
+    "typescript": "5.9.3"
+  }
 }

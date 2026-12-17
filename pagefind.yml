@@ -1,0 +1,5 @@
+include_characters: "#."
+max_fragments: 12
+exclude_selectors:
+  - "[data-pagefind-ignore]"
+  - "button"

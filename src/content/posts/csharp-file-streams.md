@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 5
 topic: desktop
 tags: ["C#", ".NET", "文件 I/O"]
+series: desktop
+part: 1
 order: -2
 ---
 

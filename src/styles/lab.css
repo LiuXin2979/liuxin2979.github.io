@@ -1,0 +1,375 @@
+.lab-note {
+  font-size: 13px;
+  color: var(--muted);
+}
+.lab-body {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  overflow: hidden;
+}
+.lab-tabs,
+.lab-tabs button,
+.lab-controls,
+.flow-map,
+.flow-output,
+.legend,
+.range-title,
+.legend span {
+  display: flex;
+  align-items: center;
+}
+.lab-tabs {
+  gap: 26px;
+  background: var(--wash);
+  padding: 0 clamp(18px, 3vw, 40px);
+  border-bottom: 1px solid var(--line);
+}
+.lab-tabs button {
+  gap: 7px;
+  min-height: 57px;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 630;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+}
+.lab-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.experiment {
+  padding: clamp(18px, 3.3vw, 40px);
+}
+.lab-controls {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-controls button {
+  padding: 8px 15px;
+  border: 1px solid var(--line);
+  font-size: 14px;
+  border-radius: 9px;
+  min-height: 42px;
+}
+.lab-controls button[aria-pressed="true"] {
+  color: var(--accent);
+  background: var(--blue-wash);
+  border-color: var(--blue-shade);
+}
+.flow-map {
+  position: relative;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 37px 0;
+  background-image: radial-gradient(var(--line) 0.9px, transparent 0.9px);
+  background-size: 18px 18px;
+}
+.flow-map::after,
+.flow-map::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 13px) 10% auto;
+  height: 2px;
+  pointer-events: none;
+}
+.flow-map::before {
+  background: var(--line);
+}
+.flow-map::after {
+  background: repeating-linear-gradient(to right, var(--accent) 0 7px, transparent 7px 20px);
+  animation: flow 1.6s linear 3;
+}
+@keyframes flow {
+  to {
+    background-position-x: 120px;
+  }
+}
+[data-state="lost"] .flow-map::after {
+  opacity: 0.12;
+  animation: none;
+}
+[data-state="lag"] .flow-map::after {
+  animation-duration: 4s;
+}
+[data-state="recover"] .flow-map::after {
+  animation-name: reconnect;
+}
+@keyframes reconnect {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    background-position-x: 120px;
+  }
+}
+.flow-map button {
+  position: relative;
+  z-index: 1;
+  width: 20%;
+  display: grid;
+  place-items: center;
+  gap: 8px;
+  font: 600 14px/1.4 var(--mono);
+  color: var(--muted);
+}
+.flow-map button span {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--accent);
+  transition:
+    transform 0.2s,
+    background-color 0.2s,
+    color 0.2s;
+}
+.flow-map button[aria-pressed="true"] span {
+  background: #2158dc;
+  color: white;
+  border-color: #2158dc;
+  box-shadow: 0 6px 20px #2158dc30;
+}
+.flow-map button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.flow-output {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  gap: 34px;
+}
+.telemetry {
+  display: grid;
+  align-content: center;
+  gap: 3px;
+  min-width: 260px;
+  background: var(--wash);
+  padding: 19px 21px;
+  border-radius: 12px;
+}
+.telemetry span,
+.calculate p,
+.node-explain p {
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.telemetry span {
+  font-size: 13px;
+}
+.telemetry strong {
+  font: 600 17px/1.75 var(--mono);
+}
+.telemetry #quality {
+  color: var(--accent);
+}
+[data-state="lost"] .telemetry #quality {
+  color: light-dark(#bc2d30, #ffa1a1);
+}
+.node-explain h3,
+.calculate h3 {
+  font-size: 19px;
+  margin-bottom: 5px;
+}
+.node-explain .text-link {
+  margin: 3px 22px -8px 0;
+}
+.gear-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(20px, 4vw, 55px);
+}
+.chart-area {
+  --return: light-dark(#09756b, #75dfd2);
+  --diff: light-dark(#935710, #efb572);
+  min-width: 0;
+}
+.legend {
+  gap: 20px;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.legend span {
+  gap: 7px;
+}
+.legend span::before {
+  content: "";
+  width: 14px;
+  height: 3px;
+  background: var(--accent);
+}
+.legend span:nth-child(2)::before {
+  background: var(--return);
+}
+.legend span:nth-child(3)::before {
+  background: var(--diff);
+}
+.plot {
+  width: 100%;
+  height: auto;
+  fill: none;
+}
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart-grid text {
+  stroke: none;
+  fill: var(--muted);
+  font: 13px var(--mono);
+}
+.chart-line {
+  stroke-width: 3;
+}
+.outbound {
+  stroke: var(--accent);
+}
+.inbound {
+  stroke: var(--return);
+}
+.inbound.chart-line {
+  stroke-dasharray: 8 3;
+}
+.chart-diff {
+  stroke: var(--diff);
+  fill: color-mix(in srgb, var(--diff) 15%, transparent);
+}
+#cursor circle {
+  stroke-width: 3;
+  fill: var(--paper);
+}
+.difference {
+  stroke: var(--diff);
+}
+.range-title {
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 530;
+}
+.range-title strong {
+  font: 650 18px var(--mono);
+  color: var(--accent);
+}
+#degree {
+  width: 100%;
+  accent-color: var(--accent);
+  min-height: 42px;
+  cursor: ew-resize;
+  margin: 0;
+  touch-action: pan-y;
+}
+.math {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  margin: 13px 0;
+  background: var(--wash);
+  border-radius: 11px;
+  font: 14px/1.6 var(--mono);
+  overflow-wrap: anywhere;
+}
+.math strong {
+  color: var(--accent);
+}
+@media (hover: hover) {
+  .lab-controls button:hover,
+  .lab-tabs button:hover {
+    color: var(--accent);
+    scale: 1.025;
+  }
+  .flow-map button:hover span {
+    transform: translateY(-3px) scale(1.03);
+    border-color: var(--accent);
+  }
+}
+@media (max-width: 760px) {
+  .flow-output {
+    display: grid;
+    gap: 18px;
+  }
+  .flow-map button span {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+  }
+  .flow-map button {
+    font-size: 12px;
+  }
+  .gear-demo {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 550px) {
+  .lab .section-heading {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .lab-note {
+    font-size: 11px;
+  }
+  .lab-tabs {
+    gap: 3px;
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+  .lab-tabs button {
+    font-size: 13px;
+    min-height: 50px;
+    gap: 5px;
+  }
+  .lab-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .lab-controls button {
+    padding: 6px;
+    font-size: 13px;
+    min-height: 44px;
+  }
+  .flow-map {
+    align-items: start;
+    gap: 1px;
+    padding: 27px 0 20px;
+  }
+  .flow-map button {
+    font-size: 10px;
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+  .flow-map button span {
+    width: 42px;
+    height: 42px;
+  }
+  .flow-map button span svg {
+    width: 20px;
+  }
+  .flow-map::before,
+  .flow-map::after {
+    top: 48px;
+  }
+  .telemetry {
+    min-width: 0;
+  }
+  .node-explain .text-link {
+    margin-right: 10px;
+  }
+  .telemetry strong {
+    font-size: 15px;
+  }
+  .calculate p,
+  .node-explain p {
+    font-size: 14px;
+  }
+  .math {
+    font-size: 13px;
+    padding: 11px;
+  }
+  .chart-grid text {
+    font-size: 16px;
+  }
+}

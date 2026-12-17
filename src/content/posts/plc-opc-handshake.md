@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 5
 topic: control
 tags: ["MES", "PLC", "OPC"]
+series: plc
+part: 2
 order: 3
 ---
 

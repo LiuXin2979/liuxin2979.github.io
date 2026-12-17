@@ -1,0 +1,55 @@
+---
+import { Terminal, ChevronDown } from "@lucide/astro";
+type Platform = "dotnet" | "python" | "java" | "sql" | "framework";
+interface Props {
+  example: Platform;
+}
+const { example } = Astro.props;
+const labels = {
+  dotnet: "C# · .NET SDK",
+  framework: "C# · .NET Framework 4.8",
+  python: "Python 3",
+  java: "Java · JDK",
+  sql: "SQL Server · LocalDB",
+};
+---
+
+<details data-pagefind-ignore class="run-guide">
+  <summary>
+    <Terminal size={16} /> 运行示例 <span>{labels[example]}</span>
+    <ChevronDown size={15} />
+  </summary>
+  <div>
+    {example === "dotnet" && (
+      <p>
+        在空目录中将代码保存为 <code>Demo.cs</code>，使用 .NET 10 或更高版本的 SDK 执行{" "}
+        <code>dotnet run --file Demo.cs</code>。若使用控制台项目，请启用隐式 using。
+      </p>
+    )}
+    {example === "python" && (
+      <p>
+        用 UTF-8 将代码保存为 <code>demo.py</code>，在 Python 3.12 环境执行 <code>python demo.py</code>
+        。有额外依赖时先在同一虚拟环境中运行正文给出的安装命令。
+      </p>
+    )}
+    {example === "java" && (
+      <p>
+        将代码保存为 <code>Demo.java</code>，使用 JDK 8 或更高版本执行{" "}
+        <code>javac -encoding UTF-8 Demo.java</code>，再执行 <code>java Demo</code>。
+      </p>
+    )}
+    {example === "sql" && (
+      <p>
+        使用独立的 SQL Server Express LocalDB 实验实例，在 <code>tempdb</code>{" "}
+        新建查询窗口，按顺序执行完整代码。重复实验时使用新连接，避免上轮临时表影响结果。
+      </p>
+    )}
+    {example === "framework" && (
+      <p>
+        在 Windows 上使用 .NET Framework 4.8 控制台项目和专用 SQL Server Express LocalDB
+        实例。准备方法见下文。示例只操作当前连接的临时表。
+      </p>
+    )}
+    <p>本文使用虚构输入做离线验证。实际设备和生产系统需按对应的协议与工艺条件另行核实。</p>
+  </div>
+</details>

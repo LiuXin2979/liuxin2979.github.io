@@ -1,0 +1,15 @@
+---
+import Site from "../../layouts/Site.astro";
+import SeriesList from "../../components/SeriesList.astro";
+import { getPosts, seriesIndex } from "../../lib/content";
+const all = seriesIndex(await getPosts());
+---
+
+<Site title="技术系列" description="按问题分组的工业软件实战系列，循序阅读每组实验和笔记">
+  <div class="page-heading">
+    <span class="eyebrow">COLLECTIONS</span>
+    <h1>技术系列</h1>
+    <p>从一个具体问题开始，按顺序读完一组实验</p>
+  </div>
+  <SeriesList items={all} />
+</Site>

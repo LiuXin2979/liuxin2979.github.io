@@ -1,45 +1,88 @@
 ---
-import { AppWindow, Database, Network, Workflow } from "@lucide/astro";
-
+import { AppWindow, Database, Network, Factory, Cpu, ArrowUpRight } from "@lucide/astro";
 const nodes = [
-  { name: "PLC", x: 36, y: 136, icon: Workflow },
-  { name: "OPC", x: 167, y: 136, icon: Network },
-  { name: "WinForms", x: 315, y: 79, icon: AppWindow },
-  { name: "SQL Server", x: 315, y: 194, icon: Database },
+  {
+    label: "PLC",
+    icon: Cpu,
+    title: "设备产生采样",
+    text: "模拟控制器为每次变化分配序号。先看采样时间，再决定这份读数是否仍然可用。",
+    link: "s7net-siemens-plc-simulation",
+    project: "handshake-simulator",
+  },
+  {
+    label: "OPC",
+    icon: Network,
+    title: "读取值与质量",
+    text: "一份读数同时包含数值、质量与时间戳。质量变差时，接收端要明确标出数据已失效。",
+    link: "plc-opc-handshake",
+    project: "handshake-simulator",
+  },
+  {
+    label: "WinForms",
+    icon: AppWindow,
+    title: "界面读取快照",
+    text: "采集任务保留最近完整的一帧。界面按自己的节奏取快照，避免每条通知都触发重绘。",
+    link: "winforms-ui-thread",
+    project: "gear-backlash-measurement",
+  },
+  {
+    label: "MES",
+    icon: Factory,
+    title: "关联本轮工件",
+    text: "根据工件标识与请求序号核对结果。断线后先核实上一轮的状态，保留已完成的事实。",
+    link: "plc-opc-handshake",
+    project: "trace-query-workbench",
+  },
+  {
+    label: "SQL Server",
+    icon: Database,
+    title: "保存可追溯记录",
+    text: "给每条结果分配稳定的业务键。重复到达的消息必须能找到同一条记录，查询时再按时间和工件筛选。",
+    link: "sql-query-diagnostics",
+    project: "trace-query-workbench",
+  },
 ];
 ---
-<figure class="flow-board reveal" aria-labelledby="flow-label">
-  <div class="board-top">
-    <span id="flow-label">工业数据链路</span>
-    <span class="board-caption"><i></i> 示意图</span>
-  </div>
-  <svg class="flow-graphic" viewBox="0 0 435 272" role="img" aria-label="PLC 信号经过 OPC，分别流向 WinForms 界面和 SQL Server 数据库">
-    <defs>
-      <pattern id="board-grid" width="18" height="18" patternUnits="userSpaceOnUse">
-        <circle cx="1" cy="1" r="1" fill="#81aaff" opacity=".32" />
-      </pattern>
-      <linearGradient id="board-line">
-        <stop stop-color="#79aaff" stop-opacity=".55" />
-        <stop offset="1" stop-color="#c6d9ff" />
-      </linearGradient>
-    </defs>
-    <rect x="8" y="9" width="419" height="248" rx="10" fill="url(#board-grid)" />
-    <g fill="none" stroke="url(#board-line)" stroke-width="1.5">
-      <path d="M125 136H167 M256 136H275 Q287 136 287 124V91Q287 79 299 79H315 M256 136H275Q287 136 287 148V182Q287 194 299 194H315" />
-    </g>
-    <g fill="#bfd4ff">
-      <circle cx="146" cy="136" r="3.5" class="signal signal-a" />
-      <circle cx="287" cy="136" r="4" />
-      <circle cx="287" cy="105" r="3.5" class="signal signal-b" />
-      <circle cx="287" cy="169" r="3.5" class="signal signal-c" />
-    </g>
-    {nodes.map(({ name, x, y, icon: Icon }) => (
-      <g class="flow-node" transform={`translate(${x} ${y - 30})`}>
-        <rect width="89" height="60" rx="10" fill="#1749b3" stroke="#8eafff" stroke-opacity=".63" />
-        <svg x="34" y="8" width="21" height="21" viewBox="0 0 24 24" color="#e5edff"><Icon size={24} stroke-width={1.55} /></svg>
-        <text x="44.5" y="46" text-anchor="middle">{name}</text>
-      </g>
+
+<section class="experiment" id="flow-lab" aria-label="工业数据链路" data-state="normal">
+  <div class="lab-controls" role="group" aria-label="模拟链路状态">
+    {["正常通信", "数据延迟", "断线", "恢复通信"].map((s, i) => (
+      <button
+        type="button"
+        data-state-choice={["normal", "lag", "lost", "recover"][i]}
+        aria-pressed={i === 0}
+      >
+        {s}
+      </button>
     ))}
-  </svg>
-  <figcaption class="board-foot"><span>SIGNAL FLOW</span><span>采集 / 显示 / 追溯</span></figcaption>
-</figure>
+  </div>
+  <div class="flow-map" role="group" aria-label="选择链路节点">
+    {nodes.map(({ label, icon: Icon }, i) => (
+      <button type="button" data-node={i} aria-pressed={i === 1}>
+        <span>
+          <Icon size={24} stroke-width={1.65} />
+        </span>
+        {label}
+      </button>
+    ))}
+  </div>
+  <div class="flow-output">
+    <div class="telemetry" aria-live="polite">
+      <span>模拟快照</span>
+      <strong id="sample">序号 42 · 23.5 °C</strong>
+      <span id="quality">质量良好 · 传输 18 ms</span>
+    </div>
+    {nodes.map(({ title, text, link, project }, i) => (
+      <div class="node-explain" hidden={i !== 1}>
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <a class="text-link" href={"/posts/" + link + "/"}>
+          相关文章 <ArrowUpRight size={15} />
+        </a>
+        <a class="text-link" href={"/projects/" + project + "/"}>
+          关联项目 <ArrowUpRight size={15} />
+        </a>
+      </div>
+    ))}
+  </div>
+</section>

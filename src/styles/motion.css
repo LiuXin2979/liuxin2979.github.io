@@ -1,0 +1,193 @@
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes dissolve {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.975);
+  }
+}
+@keyframes dismiss {
+  to {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 800;
+    opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+@keyframes pick {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  48% {
+    transform: translateY(9px);
+  }
+}
+.morph-title {
+  view-transition-name: var(--motion-key, none);
+}
+.first-paint
+  :is(
+    .topbar,
+    .avatar-line,
+    .identity h2,
+    .identity p,
+    .identity .tags,
+    .hero-actions,
+    .editorial,
+    .page-heading,
+    .entry,
+    .site-footer
+  ),
+.arriving {
+  animation: enter 0.42s var(--ease) backwards;
+}
+.first-paint .identity h2 {
+  animation-delay: 45ms;
+}
+.first-paint .identity p {
+  animation-delay: 75ms;
+}
+.first-paint .identity .tags,
+.first-paint .hero-actions {
+  animation-delay: 110ms;
+}
+.first-paint .editorial {
+  animation-delay: 135ms;
+}
+.first-paint .robot {
+  animation: dissolve 0.5s var(--ease) backwards;
+}
+.first-paint .machine > path {
+  stroke-dasharray: 800;
+  animation: trace 1s var(--ease) backwards;
+}
+.tool-head {
+  animation: pick 1.8s 0.9s var(--ease) 2;
+}
+.waiting {
+  opacity: 0;
+}
+.post-row,
+.series-item,
+.project-card {
+  animation: enter 0.36s var(--ease) calc(35ms * var(--rank, 0)) backwards;
+}
+.experiment,
+.node-explain,
+.results a,
+.suggestions,
+.filter-summary,
+.math strong {
+  animation: enter 0.25s var(--ease) backwards;
+}
+#search[open] {
+  animation: pop 0.23s var(--ease) backwards;
+}
+#search[open]::backdrop {
+  animation: dissolve 0.2s both;
+}
+#search.leaving {
+  animation: dismiss 0.15s var(--ease) both;
+}
+#search.leaving::backdrop {
+  animation: hide 0.15s both;
+}
+::view-transition-group(*) {
+  animation-duration: 0.34s;
+  animation-timing-function: var(--ease);
+}
+::view-transition-old(root) {
+  animation: leave 0.19s var(--ease) both;
+}
+::view-transition-new(root) {
+  animation: enter 0.3s var(--ease) both;
+}
+::view-transition-group(nav-marker) {
+  animation-duration: 0.39s;
+}
+::view-transition-group(lab-demo) {
+  animation-duration: 0.31s;
+}
+html:has(.lab-body[style*="lab-demo"])::view-transition-old(root),
+html:has(.lab-body[style*="lab-demo"])::view-transition-new(root) {
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-map button[aria-pressed="true"] span svg,
+  .run-guide[open] div,
+  .codebar button.copied svg {
+    animation: pop 0.23s var(--ease) backwards;
+  }
+  .lab .telemetry strong,
+  .toc a,
+  .legend span {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      opacity 0.2s;
+  }
+}
+@media (scripting: none) {
+  .tools,
+  .lab,
+  .toc,
+  .share-link,
+  #progress,
+  .skip-link:not(:focus) {
+    display: none !important;
+  }
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    scroll-behavior: auto !important;
+    animation-delay: 0s !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .waiting {
+    opacity: 1;
+  }
+}

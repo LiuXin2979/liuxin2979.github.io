@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 5
 topic: desktop
 tags: ["C#", "设计模式", ".NET"]
+series: desktop
+part: 2
 order: -3
 ---
 

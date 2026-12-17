@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 7
 topic: control
 tags: ["C#", "S7.Net", "PLC", "离线模拟"]
+series: plc
+part: 1
 order: -5
 ---
 
@@ -129,4 +131,4 @@ internal static class Program
 
 如果模拟程序报错，先看失败阶段。连接阶段检查模拟服务和端口。连接成功但读取失败时，检查 DB 编号、起始字节和长度。若连接的是经过授权的独立试验设备，绝对地址访问还取决于 CPU 的访问权限与数据块布局，应以该型号文档和试验配置为准。
 
-参考 [S7.Net Plus 官方文档](https://github.com/S7NetPlus/s7netplus/wiki)、[python-snap7 2.0.2](https://pypi.org/project/python-snap7/2.0.2/) 和 [西门子 S7-1200/S7-1500 编程指南](https://support.industry.siemens.com/cs/attachments/90885040/81318674_Programming_guideline_DOC_v16_en.pdf)。
+参考 [S7.Net Plus 官方文档](https://github.com/S7NetPlus/s7netplus/wiki)、[python-snap7 2.0.2](https://pypi.org/project/python-snap7/2.0.2/) 和 [西门子 STEP 7 数据块访问说明](https://docs.tia.siemens.cloud/r/en-us/v21/programming-basics/blocks-in-the-user-program/blocks-with-optimized-access/setting-up-block-access)。

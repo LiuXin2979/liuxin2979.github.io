@@ -1,0 +1,72 @@
+.run-guide {
+  margin-top: 18px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+}
+.run-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  min-height: 45px;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.run-guide summary::-webkit-details-marker {
+  display: none;
+}
+.run-guide summary span {
+  font: 500 12px/1.5 var(--mono);
+  color: var(--muted);
+}
+.run-guide summary svg:first-child {
+  color: var(--accent);
+}
+.run-guide summary svg:last-child {
+  margin-left: auto;
+  transition: transform 0.2s var(--ease);
+}
+.run-guide[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.run-guide[open] summary,
+.run-guide summary:hover {
+  color: var(--accent);
+}
+.run-guide div {
+  padding: 0 14px 13px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.run-guide p + p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.run-guide code {
+  color: var(--accent);
+  font: 13px var(--mono);
+}
+@supports (interpolate-size: allow-keywords) {
+  .run-guide {
+    interpolate-size: allow-keywords;
+  }
+  .run-guide::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition:
+      block-size 0.22s var(--ease),
+      opacity 0.2s,
+      content-visibility 0.22s allow-discrete;
+  }
+  .run-guide[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}

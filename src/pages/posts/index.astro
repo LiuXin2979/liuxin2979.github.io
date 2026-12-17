@@ -1,18 +1,58 @@
 ---
-import { BookOpenText } from "@lucide/astro";
+import { RotateCcw } from "@lucide/astro";
 import PostList from "../../components/PostList.astro";
 import Site from "../../layouts/Site.astro";
-import { getEntries } from "../../lib/content";
-
-const posts = await getEntries("posts");
+import { getPosts, seriesIndex, topics } from "../../lib/content";
+const posts = await getPosts();
+const series = seriesIndex(posts);
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.localeCompare(b, "zh-CN"));
+const categories = Object.entries(topics).filter(([v]) => posts.some((p) => p.data.topic === v));
 ---
-<Site title="技术文章" description="从 WinForms 线程、SQL Server 查询到 PLC 握手的开发笔记">
-  <section class="page-section reveal" aria-labelledby="page-title">
-    <div class="page-heading">
-      <span class="eyebrow section-kicker"><BookOpenText size={16} /> FIELD NOTES</span>
-      <h1 id="page-title">技术文章</h1>
-      <p>从桌面界面、数据库到工业通信，每篇围绕一个可复现的问题</p>
-    </div>
-    <PostList posts={posts} heading="h2" />
-  </section>
+
+<Site title="技术文章" description="检索工业软件开发问题，按系列、分类与技术标签查找文章">
+  <div class="page-heading">
+    <span class="eyebrow">FIELD NOTES</span>
+    <h1>技术文章</h1>
+    <p>从桌面应用到工业测量，共 {posts.length} 篇开发笔记</p>
+  </div>
+  <article-library>
+    <form class="filters" aria-label="筛选文章" hidden>
+      <label>
+        系列
+        <select name="series">
+          <option value="">全部系列</option>
+          {series.map((s) => (
+            <option value={s.id}>{s.name}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        分类
+        <select name="topic">
+          <option value="">全部分类</option>
+          {categories.map(([v, t]) => (
+            <option value={v}>{t}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        标签
+        <select name="tag">
+          <option value="">全部标签</option>
+          {tags.map((t) => (
+            <option value={t}>{t}</option>
+          ))}
+        </select>
+      </label>
+      <button type="reset" class="text-link">
+        <RotateCcw size={15} /> 重置
+      </button>
+    </form>
+    <div class="filter-summary" role="status" tabindex="-1"></div>
+    <PostList posts={posts} heading="h2" archive />
+    <nav class="pagination" aria-label="文章分页" hidden></nav>
+  </article-library>
 </Site>
+<script>
+  import "../../scripts/archive";
+</script>

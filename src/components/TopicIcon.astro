@@ -1,12 +1,47 @@
 ---
-import { AppWindow, Database, Network } from "@lucide/astro";
-
+import {
+  PanelsTopLeft,
+  Network,
+  Database,
+  Ruler,
+  Factory,
+  Waypoints,
+  ChartNoAxesCombined,
+  FileTerminal,
+  Cable,
+  Cog,
+  Gauge,
+  Truck,
+} from "@lucide/astro";
+import type { topics } from "../lib/catalog";
 interface Props {
-  topic: "desktop" | "database" | "control";
+  topic?: keyof typeof topics;
+  series?: string;
   size?: number;
 }
-
-const { topic, size = 21 } = Astro.props;
-const Icon = { desktop: AppWindow, database: Database, control: Network }[topic];
+const { topic = "desktop", series, size = 21 } = Astro.props;
+const category = {
+  desktop: PanelsTopLeft,
+  control: Network,
+  database: Database,
+  measurement: Ruler,
+  factory: Factory,
+  integration: Waypoints,
+  quality: ChartNoAxesCombined,
+  delivery: FileTerminal,
+};
+const icons: Record<string, typeof Network> = {
+  ...category,
+  plc: Network,
+  bench: Cable,
+  gears: Cog,
+  assembly: Gauge,
+  mes: Factory,
+  sql: Database,
+  logistics: Truck,
+  analytics: ChartNoAxesCombined,
+};
+const Icon = icons[series ?? ""] ?? category[topic];
 ---
-<Icon size={size} stroke-width={1.75} aria-hidden="true" />
+
+<Icon size={size} stroke-width={1.8} aria-hidden="true" />

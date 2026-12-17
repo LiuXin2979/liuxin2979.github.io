@@ -1,0 +1,93 @@
+---
+import { ArrowUpRight, ChartSpline, Workflow } from "@lucide/astro";
+import FlowDiagram from "./FlowDiagram.astro";
+const rows = [100, 110, 120, 130, 140, 150, 160];
+---
+
+<controls-lab class="home-section lab" id="lab" data-appear>
+  <div id="gear-demo" class="section-heading">
+    <h2>交互实验室</h2>
+    <span class="lab-note">浏览器模拟 · 虚构数据</span>
+  </div>
+  <div class="lab-body">
+    <div class="lab-tabs" role="group" aria-label="选择演示">
+      <button type="button" aria-pressed="true" aria-controls="flow-lab">
+        <Workflow size={17} />
+        工业数据链路
+      </button>
+      <button type="button" aria-pressed="false" aria-controls="gear-lab">
+        <ChartSpline size={17} />
+        齿轮间隙测量
+      </button>
+    </div>
+    <FlowDiagram />
+    <section class="experiment gear-demo" id="gear-lab" aria-label="齿轮间隙测量" hidden>
+      <div class="chart-area">
+        <div class="legend">
+          <span>去程</span>
+          <span>回程</span>
+          <span>位置差</span>
+        </div>
+        <svg
+          class="plot"
+          viewBox="0 0 500 259"
+          role="img"
+          aria-label="主轴 20 度到 40 度之间，两条从轴位置曲线逐渐靠近，下方显示对应的位置差"
+        >
+          <g class="chart-grid">
+            {rows.map((y) => (
+              <>
+                <path d={"M47 " + (180 - 2.5 * (y - 100)) + "H481"} />
+                <text x="36" y={185 - 2.5 * (y - 100)} text-anchor="end">
+                  {y}
+                </text>
+              </>
+            ))}
+            {[20, 25, 30, 35, 40].map((deg, i) => (
+              <>
+                <path d={`M${47 + i * 108} 30V226`} />
+                <text x={47 + i * 108} y="247" text-anchor="middle">
+                  {deg}°
+                </text>
+              </>
+            ))}
+            <text x="36" y="215" text-anchor="end">
+              差值
+            </text>
+            <path d="M47 226H479" />
+          </g>
+          <path class="chart-diff" d="M47 194L479 210V226H47Z" />
+          <path class="chart-line outbound" d="M47 180L479 80" />
+          <path class="chart-line inbound" d="M47 140L479 60" />
+          <g id="cursor" transform="translate(263 0)">
+            <path d="M0 16V226" stroke="currentColor" stroke-dasharray="4 4" />
+            <circle cy="130" r="5" class="outbound" />
+            <circle cy="100" r="5" class="inbound" />
+            <circle cy="202" r="4" class="difference" />
+          </g>
+        </svg>
+        <label class="range-title" for="degree">
+          拖动主轴角度 <strong id="angle">30°</strong>
+        </label>
+        <input type="range" id="degree" min="20" max="40" value="30" step="0.5" />
+      </div>
+      <div class="calculate">
+        <h3>在同一角度比较从轴位置</h3>
+        <p>主轴从 20° 到 40°，去程读数从 100 增至 140，回程按角度排好后从 116 增至 148。</p>
+        <div class="math" aria-live="polite">
+          <span id="ratio">比例 (30 − 20) / 20 = 0.5</span>
+          <span id="out">去程 100 + 40 × 0.5 = 120</span>
+          <span id="in">回程 116 + 32 × 0.5 = 132</span>
+          <strong id="diff">位置差 |120 − 132| = 12</strong>
+        </div>
+        <p>读数使用虚构的位置单位，尚未换算成标定后的间隙。</p>
+        <a href="/posts/ik220-gear-backlash-measurement/" class="text-link">
+          阅读 IK220 测量原理 <ArrowUpRight size={15} />
+        </a>
+      </div>
+    </section>
+  </div>
+</controls-lab>
+<script>
+  import "../scripts/labs";
+</script>

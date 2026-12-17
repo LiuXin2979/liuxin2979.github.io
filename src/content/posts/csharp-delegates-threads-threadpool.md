@@ -5,6 +5,8 @@ date: "2026-11-06"
 minutes: 6
 topic: desktop
 tags: ["C#", ".NET Framework", "线程池", "WinForms"]
+series: desktop
+part: 3
 order: -4
 ---
 

@@ -1,22 +1,45 @@
 ---
-import type { CollectionEntry } from "astro:content";
-import { ArrowUpRight } from "@lucide/astro";
-import { topics } from "../lib/content";
+import { ArrowUpRight, Clock3 } from "@lucide/astro";
+import { topics, pad, type Post } from "../lib/content";
 import TopicIcon from "./TopicIcon.astro";
-
+import { archiveSize } from "../lib/catalog";
 interface Props {
-  posts: CollectionEntry<"posts">[];
+  posts: Post[];
   heading?: "h2" | "h3";
+  numbered?: boolean;
+  archive?: boolean;
 }
-const { posts, heading: Heading = "h3" } = Astro.props;
+const { posts, heading: Heading = "h3", numbered = false, archive = false } = Astro.props;
 ---
-<div class="post-list">
-  {posts.map(({ id, data }) => (
-    <a class="post-row" href={`/posts/${id}/`} transition:name={`post-card-${id}`}>
-      <span class:list={["topic-icon", data.topic]}><TopicIcon topic={data.topic} /></span>
+
+<div class:list={["post-list", { numbered }]}>
+  {posts.map(({ id, data }, i) => (
+    <a
+      class="post-row"
+      href={`/posts/${id}/`}
+      style={`--rank:${Math.min(i, 4)};--motion-key:post-title-${id}`}
+      data-later={archive && i >= archiveSize ? "" : undefined}
+      data-topic={archive ? data.topic : undefined}
+      data-series={archive ? data.series : undefined}
+      data-tags={archive ? JSON.stringify(data.tags) : undefined}
+    >
+      {numbered ? (
+        <span class="chapter-number">{pad(data.part!)}</span>
+      ) : (
+        <span class="topic-icon">
+          <TopicIcon series={data.series} topic={data.topic} />
+        </span>
+      )}
       <div class="post-copy">
-        <span class="post-meta">{topics[data.topic]} <span aria-hidden="true">/</span> <time datetime={data.date}>{data.date.replaceAll("-", ".")}</time> <span aria-hidden="true">/</span> {data.minutes} 分钟</span>
-        <Heading class="card-title" transition:name={`post-title-${id}`}>{data.title}</Heading>
+        <div class="post-meta">
+          <span class="meta-topic">{topics[data.topic]}</span>
+          <time datetime={data.date}>{data.date.replaceAll("-", ".")}</time>
+          <span class="reading">
+            <Clock3 size={13} aria-hidden="true" />
+            {data.minutes} 分钟
+          </span>
+        </div>
+        <Heading class="card-title morph-title">{data.title}</Heading>
         <p>{data.description}</p>
       </div>
       <ArrowUpRight class="card-arrow" size={20} aria-hidden="true" />
