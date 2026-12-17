@@ -21,6 +21,10 @@ npm run preview
 
 构建会自动执行 `npm run verify`，检查内部链接和锚点、文章与系列顺序、示例代码块、文章结构化数据、RSS、站点地图与搜索索引。可单独重跑这个命令检查已有的 `dist`。
 
+### 浏览器回归
+
+在构建预览运行期间，另开一个终端执行 `npm run test:archive`。此测试使用 Playwright，检查文章库前进、后退后立即搜索时，分页与输入框是否保留。默认预览地址是 `http://127.0.0.1:4321/`，可用 `BLOG_URL` 指定实际端口。若使用已安装的 Edge，设置环境变量 `BROWSER_CHANNEL` 为 `msedge`，否则请先准备 Playwright Chromium。
+
 ## 发布笔记
 
 - 在 `src/content/posts/` 新增 Markdown。文件名就是公开 URL 中的固定标识，沿用相邻文章的元数据结构。

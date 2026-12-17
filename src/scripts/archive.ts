@@ -97,7 +97,30 @@ class ArticleLibrary extends HTMLElement {
       },
       { signal },
     );
-    window.addEventListener("popstate", () => draw(), { signal });
+    // All pages and filters use the same static HTML. Reuse the mounted archive
+    // when traversing its history so a delayed fetch can't replace an open dialog.
+    document.addEventListener(
+      "astro:before-preparation",
+      (event) => {
+        if (
+          event.navigationType === "traverse" &&
+          event.from.pathname === "/posts/" &&
+          event.to.pathname === "/posts/"
+        ) {
+          event.loader = async () => {
+            event.newDocument = document;
+          };
+        }
+      },
+      { signal },
+    );
+    document.addEventListener(
+      "astro:before-swap",
+      (event) => {
+        if (event.newDocument === document) event.swap = () => draw();
+      },
+      { signal },
+    );
     document.addEventListener("astro:page-load", () => draw(), { signal });
     draw();
     this.setAttribute("data-ready", "");

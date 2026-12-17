@@ -74,9 +74,12 @@ function excerpt(node: Element, hit: Hit, terms: string[]) {
 }
 
 let unmount: (() => void) | undefined;
+let mounted: HTMLDialogElement | undefined;
 function bind() {
+  if (mounted?.isConnected) return;
   unmount?.();
   const dialog = document.querySelector<HTMLDialogElement>("#search")!;
+  mounted = dialog;
   const button = document.querySelector<HTMLButtonElement>("[data-search-open]")!;
   const input = dialog.querySelector("input")!;
   const status = dialog.querySelector<HTMLElement>(".search-status")!;
@@ -236,4 +239,6 @@ function bind() {
   };
 }
 document.addEventListener("astro:page-load", bind);
-document.addEventListener("astro:before-swap", () => unmount?.());
+document.addEventListener("astro:before-swap", (event) => {
+  if (event.newDocument !== document) unmount?.();
+});
